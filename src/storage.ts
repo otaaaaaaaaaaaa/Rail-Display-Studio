@@ -13,7 +13,7 @@ export async function getProjects(): Promise<Project[]> {
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const req = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
-    req.onsuccess = () => resolve((req.result as Project[]).map(p => ({ ...p, dotColumns: p.dotColumns ?? 112, dotRows: p.dotRows ?? 27, textScale: p.textScale ?? 100, textOffsetY: p.textOffsetY ?? 0 })).sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)));
+    req.onsuccess = () => resolve((req.result as Project[]).map(p => ({ ...p, dotColumns: p.dotColumns ?? 112, dotRows: p.dotRows ?? 27, textScale: p.textScale ?? 100, textOffsetX: p.textOffsetX ?? 0, textOffsetY: p.textOffsetY ?? 0, letterSpacing: p.letterSpacing ?? 0, lineSpacing: p.lineSpacing ?? 1.25, secondaryText: p.secondaryText ?? "" })).sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)));
     req.onerror = () => reject(req.error);
   });
 }
