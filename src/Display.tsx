@@ -23,8 +23,6 @@ export default function Display({ project, compact = false }: DisplayProps) {
 
     const drawLed = (now: number, delta: number) => {
       const dot = Math.max(2, project.dotSize);
-      const pitch = dot * 2.15;
-      const radius = Math.max(1.15, dot * 0.47);
       const left = 25;
       const right = width - 25;
       const top = 20;
@@ -33,7 +31,6 @@ export default function Display({ project, compact = false }: DisplayProps) {
       const rows = Math.max(8, Math.min(60, project.dotRows || 27));
       const pitchX = (right - left) / columns;
       const pitchY = (bottom - top) / rows;
-      const pitch = Math.min(pitchX, pitchY);
       const radius = Math.max(1.05, Math.min(pitchX, pitchY) * Math.min(.47, dot / 8));
       const startX = left + pitchX / 2;
       const startY = top + pitchY / 2;
