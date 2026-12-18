@@ -29,12 +29,14 @@ export default function Display({ project, compact = false }: DisplayProps) {
       const right = width - 25;
       const top = 20;
       const bottom = height - 20;
-      const columns = Math.floor((right - left) / pitch);
-      const rows = Math.floor((bottom - top) / pitch);
-      const panelWidth = columns * pitch;
-      const panelHeight = rows * pitch;
-      const startX = (width - panelWidth) / 2 + pitch / 2;
-      const startY = (height - panelHeight) / 2 + pitch / 2;
+      const columns = Math.max(24, Math.min(200, project.dotColumns || 112));
+      const rows = Math.max(8, Math.min(60, project.dotRows || 27));
+      const pitchX = (right - left) / columns;
+      const pitchY = (bottom - top) / rows;
+      const pitch = Math.min(pitchX, pitchY);
+      const radius = Math.max(1.05, Math.min(pitchX, pitchY) * Math.min(.47, dot / 8));
+      const startX = left + pitchX / 2;
+      const startY = top + pitchY / 2;
 
       ctx.fillStyle = project.background;
       ctx.fillRect(0, 0, width, height);
@@ -58,7 +60,7 @@ export default function Display({ project, compact = false }: DisplayProps) {
       if (!textCtx) return;
 
       const mainText = [project.service, project.destination].filter(Boolean).join("　");
-      const mainFont = Math.floor(height * .35);
+      const mainFont = Math.floor(height * .35 * Math.max(.5, Math.min(1.5, (project.textScale || 100) / 100)));
       textCtx.font = `700 ${mainFont}px "Noto Sans JP", sans-serif`;
       textCtx.textBaseline = "middle";
       const textWidth = textCtx.measureText(mainText).width;
@@ -70,7 +72,7 @@ export default function Display({ project, compact = false }: DisplayProps) {
       else scrollOffset = 0;
 
       const baseX = shouldScroll ? width - scrollOffset : (width - textWidth) / 2;
-      const baseline = project.showEnglish ? height * .43 : height * .51;
+      const baseline = (project.showEnglish ? height * .43 : height * .51) + (project.textOffsetY || 0) * height / 100;
 
       // A faint delayed copy creates the characteristic LED afterimage.
       if (shouldScroll && project.scrollSpeed > 0) {
@@ -108,8 +110,8 @@ export default function Display({ project, compact = false }: DisplayProps) {
       ctx.fillStyle = "rgba(255,255,255,.055)";
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < columns; col++) {
-          const x = startX + col * pitch;
-          const y = startY + row * pitch;
+          const x = startX + col * pitchX;
+          const y = startY + row * pitchY;
           ctx.beginPath();
           ctx.arc(x, y, radius, 0, Math.PI * 2);
           ctx.fill();
@@ -118,8 +120,8 @@ export default function Display({ project, compact = false }: DisplayProps) {
 
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < columns; col++) {
-          const x = startX + col * pitch;
-          const y = startY + row * pitch;
+          const x = startX + col * pitchX;
+          const y = startY + row * pitchY;
           const sx = Math.max(0, Math.min(width - 1, Math.round(x)));
           const sy = Math.max(0, Math.min(height - 1, Math.round(y)));
           const alpha = pixels[(sy * width + sx) * 4 + 3] / 255;
