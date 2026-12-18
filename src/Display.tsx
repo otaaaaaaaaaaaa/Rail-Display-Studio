@@ -57,10 +57,23 @@ export default function Display({ project, compact = false }: DisplayProps) {
       if (!textCtx) return;
 
       const mainText = [project.service, project.destination].filter(Boolean).join("　");
+      const secondaryText = project.secondaryText || "";
+      const trackedWidth = (value: string) => {
+        let total = 0;
+        for (const char of Array.from(value)) total += textCtx.measureText(char).width + (project.letterSpacing || 0);
+        return Math.max(0, total - (value.length ? (project.letterSpacing || 0) : 0));
+      };
+      const fillTracked = (value: string, x: number, y: number) => {
+        let cursor = x;
+        for (const char of Array.from(value)) {
+          textCtx.fillText(char, cursor, y);
+          cursor += textCtx.measureText(char).width + (project.letterSpacing || 0);
+        }
+      };
       const mainFont = Math.floor(height * .35 * Math.max(.5, Math.min(1.5, (project.textScale || 100) / 100)));
       textCtx.font = `700 ${mainFont}px "Noto Sans JP", sans-serif`;
       textCtx.textBaseline = "middle";
-      const textWidth = textCtx.measureText(mainText).width;
+      const textWidth = trackedWidth(mainText);
       const availableWidth = width - 72;
       const shouldScroll = textWidth > availableWidth;
       const cycle = textWidth + availableWidth * .28;
@@ -68,20 +81,30 @@ export default function Display({ project, compact = false }: DisplayProps) {
       if (shouldScroll && project.scrollSpeed > 0) scrollOffset = (scrollOffset + delta * speed / 1000) % cycle;
       else scrollOffset = 0;
 
-      const baseX = shouldScroll ? width - scrollOffset : (width - textWidth) / 2;
-      const baseline = (project.showEnglish ? height * .43 : height * .51) + (project.textOffsetY || 0) * height / 100;
+      const offsetX = (project.textOffsetX || 0) * width / 100;
+      const baseX = (shouldScroll ? width - scrollOffset : (width - textWidth) / 2) + offsetX;
+      const baseline = (project.showEnglish ? height * .40 : height * .48) + (project.textOffsetY || 0) * height / 100;
+      const secondBaseline = baseline + mainFont * Math.max(.65, Math.min(2, project.lineSpacing || 1.25));
 
       // A faint delayed copy creates the characteristic LED afterimage.
       if (shouldScroll && project.scrollSpeed > 0) {
         textCtx.globalAlpha = .20;
         textCtx.fillStyle = project.color;
-        textCtx.fillText(mainText, baseX - speed * .075, baseline);
+        fillTracked(mainText, baseX - speed * .075, baseline);
         textCtx.globalAlpha = 1;
       }
       textCtx.fillStyle = project.color;
-      textCtx.fillText(mainText, baseX, baseline);
+      fillTracked(mainText, baseX, baseline);
       if (shouldScroll) {
-        textCtx.fillText(mainText, baseX + cycle, baseline);
+        fillTracked(mainText, baseX + cycle, baseline);
+      }
+
+      if (secondaryText) {
+        textCtx.font = `700 ${Math.floor(mainFont * .72)}px "Noto Sans JP", sans-serif`;
+        textCtx.fillStyle = project.color;
+        textCtx.textBaseline = "middle";
+        const secondWidth = trackedWidth(secondaryText);
+        fillTracked(secondaryText, Math.max(0, (width - secondWidth) / 2 + offsetX), secondBaseline);
       }
 
       if (project.showEnglish) {
